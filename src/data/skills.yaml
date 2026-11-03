@@ -54,7 +54,7 @@
     - { name: Modélisation et simulation numérique, where: Simulateur PV, core: true }
     - { name: "pvlib, pandas, NumPy", where: Simulateur PV }
     - { name: Pyodide (Python dans le navigateur), where: Simulateur PV }
-    - { name: Intégration d'agents IA (Claude Code), where: Le Grand Savoir }
+    - { name: "Conception d'une chaîne d'agents IA (Claude Code, GitHub Actions)", where: Le Grand Savoir }
     - { name: Excel avancé, where: Certification ICDL }
 
 - id: devops

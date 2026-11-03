@@ -15,7 +15,7 @@ features:
   - Six modes de jeu et cinq formats de questions (QCM, vrai/faux, réponse libre tolérante, classement, association).
   - Répétition espacée calculée à partir d'un journal de réponses, niveau par thème de type Elo.
   - Application installable (PWA), utilisable hors connexion, progression stockée sur l'appareil.
-  - Signalements transformés en tickets GitHub, avec une chaîne d'agents IA (Claude Code) pour les traiter.
+  - Signalements transformés en tickets GitHub, avec une chaîne d'agents IA (Claude Code) conçue pour les analyser et les traiter.
   - Contrôles qualité automatiques des questions (doublons, sources, cohérence).
 stack: [React, TypeScript, Vite, PWA, IndexedDB, GitHub Actions, Claude Code]
 image: ./images/grand-savoir.png
