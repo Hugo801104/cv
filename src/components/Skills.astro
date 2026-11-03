@@ -1,0 +1,211 @@
+---
+import type { Site } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { skills, projects } = Astro.props.site;
+
+// Regroupe les contextes « where » : les noms de projets deviennent « Projets personnels ».
+const projectNames = new Set(projects.map((p) => p.data.title.toLowerCase()));
+projectNames.add('fuel price alert');
+const contextsOf = (where?: string) =>
+  (where ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => (s.toLowerCase() === 'projets' || projectNames.has(s.toLowerCase()) ? 'Projets personnels' : s));
+
+const regular = skills.filter((c) => !c.exploring);
+const exploring = skills.filter((c) => c.exploring);
+
+const counts = new Map<string, number>();
+for (const c of regular) for (const it of c.items) for (const ctx of contextsOf(it.where)) counts.set(ctx, (counts.get(ctx) ?? 0) + 1);
+const contexts = [...counts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+---
+
+<section class="section container" id="competences" aria-labelledby="skills-title">
+  <div class="section-head" data-reveal>
+    <span class="index">05 · Compétences</span>
+    <h2 id="skills-title">Compétences</h2>
+    <p>Pas de jauges : à côté de chaque compétence figure le contexte dans lequel je l'ai pratiquée.</p>
+  </div>
+
+  <div class="ctx-filter" role="group" aria-label="Mettre en évidence les compétences par contexte" data-reveal>
+    <span class="mono label">Pratiquées chez</span>
+    {
+      contexts.map((c) => (
+        <button type="button" class="chip" data-ctx={slug(c)} aria-pressed="false">
+          {c}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="grid" data-skills>
+    {
+      regular.map((cat) => (
+        <section class="cat card" aria-labelledby={`sk-${cat.id}`} data-reveal>
+          <h3 id={`sk-${cat.id}`}>{cat.label}</h3>
+          <ul>
+            {cat.items.map((it) => (
+              <li class:list={{ core: it.core }} data-ctx={contextsOf(it.where).map(slug).join(' ')}>
+                <span class="name">{it.name}</span>
+                {it.where && <span class="where mono">{it.where}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  {
+    exploring.map((cat) => (
+      <div class="exploring" data-reveal>
+        <div>
+          <h3>{cat.label}</h3>
+          <p>Des sujets que j'approfondis et vers lesquels je souhaite orienter mon parcours.</p>
+        </div>
+        <ul class="tags">
+          {cat.items.map((it) => (
+            <li class="tag">{it.name}</li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .ctx-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .label {
+    color: var(--ink-3);
+    margin-right: 6px;
+  }
+  .chip {
+    font: 500 0.86rem/1 var(--font-body);
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+  }
+  .cat {
+    padding: 22px 22px 14px;
+  }
+  .cat h3 {
+    font-size: 1.15rem;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cat ul {
+    list-style: none;
+  }
+  .cat li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line);
+    transition: opacity 0.25s, color 0.25s;
+  }
+  .cat li:last-child {
+    border-bottom: 0;
+  }
+  .name {
+    font-weight: 500;
+  }
+  .core .name::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.15em;
+  }
+  .where {
+    flex: none;
+    max-width: 48%;
+    text-align: right;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  [data-skills].filtering li {
+    opacity: 0.28;
+  }
+  [data-skills].filtering li.match {
+    opacity: 1;
+  }
+  [data-skills].filtering li.match .where {
+    color: var(--accent);
+  }
+  .exploring {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 16px 32px;
+    align-items: center;
+    padding: 22px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .exploring h3 {
+    font-size: 1.15rem;
+  }
+  .exploring p {
+    margin-top: 4px;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .exploring .tag {
+    background: transparent;
+    border-style: dashed;
+  }
+  @media (max-width: 720px) {
+    .exploring {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-skills]');
+  const chips = document.querySelectorAll<HTMLButtonElement>('.ctx-filter [data-ctx]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const active = chip.getAttribute('aria-pressed') !== 'true';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(active && c === chip)));
+      grid?.classList.toggle('filtering', active);
+      grid?.querySelectorAll<HTMLElement>('li[data-ctx]').forEach((li) => {
+        li.classList.toggle('match', active && (li.dataset.ctx ?? '').split(' ').includes(chip.dataset.ctx!));
+      });
+    }),
+  );
+</script>

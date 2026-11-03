@@ -1,0 +1,270 @@
+---
+import type { Site } from '../lib/data';
+import { formatMonth } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { education, profile } = Astro.props.site;
+---
+
+<section class="section container" id="formation" aria-labelledby="edu-title">
+  <div class="section-head" data-reveal>
+    <span class="index">03 · Formation</span>
+    <h2 id="edu-title">Formation</h2>
+  </div>
+
+  <div class="layout">
+    <ol class="schools">
+      {
+        education.map((e, i) => (
+          <li class:list={['school', { main: i === 0 }]} id={`edu-${e.id}`} data-reveal>
+            <div class="years mono">
+              <span>{e.start.slice(0, 4)}</span>
+              <span class="sep" aria-hidden="true" />
+              <span>{e.end.slice(0, 4)}</span>
+            </div>
+            <div class="content">
+              <h3>{e.degree}</h3>
+              <p class="where">
+                {e.url ? (
+                  <a href={e.url} target="_blank" rel="noopener">
+                    {e.school}
+                  </a>
+                ) : (
+                  e.school
+                )}
+                <span> · {e.location}</span>
+              </p>
+              {e.field && <p class="field">{e.field}</p>}
+              {e.details.length > 0 && (
+                <ul class="details">
+                  {e.details.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+              )}
+              {e.highlights.length > 0 && (
+                <div class="highlights">
+                  <p class="eyebrow">Projets marquants</p>
+                  <ul>
+                    {e.highlights.map((h) => (
+                      <li>
+                        <strong>{h.title}</strong>
+                        <span>{h.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <span class="visually-hidden">
+              Période : {formatMonth(e.start)} à {formatMonth(e.end)}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <aside class="aside" data-reveal>
+      <div class="card box">
+        <h3 class="eyebrow">Langues</h3>
+        <ul class="langs">
+          {
+            profile.languages.map((l) => (
+              <li>
+                <span class="lname">{l.name}</span>
+                <span class="lvl">
+                  {l.level}
+                  {l.detail && <span class="mono"> · {l.detail}</span>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="card box">
+        <h3 class="eyebrow">Certifications</h3>
+        <ul class="certs">
+          {
+            profile.certifications.map((c) => (
+              <li>{c.url ? <a href={c.url}>{c.name}</a> : c.name}</li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 48px);
+    align-items: start;
+  }
+  .schools {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .school {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.3s;
+  }
+  .school:target {
+    background: var(--accent-soft);
+  }
+  .years {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--ink-3);
+    padding-top: 4px;
+  }
+  .years span:first-child {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sep {
+    width: 1px;
+    height: 14px;
+    margin-left: 14px;
+    background: var(--line-strong);
+  }
+  h3 {
+    font-size: 1.35rem;
+  }
+  .main h3 {
+    font-size: 1.7rem;
+  }
+  .where {
+    margin-top: 6px;
+    font-weight: 600;
+    color: var(--lane-education);
+  }
+  .where a {
+    color: inherit;
+  }
+  .where span {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .field {
+    margin-top: 4px;
+    color: var(--ink-2);
+  }
+  .details {
+    list-style: none;
+    margin-top: 10px;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .highlights {
+    margin-top: 18px;
+  }
+  .highlights ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .highlights li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-raised);
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .highlights strong {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+  .aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 92px;
+  }
+  .box {
+    padding: 22px;
+  }
+  .box h3 {
+    font-weight: 400;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    margin-bottom: 14px;
+  }
+  .langs,
+  .certs {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .langs li {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .langs li:last-child,
+  .certs li:last-child {
+    border-bottom: 0;
+  }
+  .lname {
+    font-weight: 600;
+  }
+  .lvl {
+    color: var(--ink-2);
+    font-size: 0.92rem;
+  }
+  .lvl .mono {
+    color: var(--ink-3);
+    font-size: 0.78rem;
+  }
+  .certs li {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aside {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
+    .school {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .years {
+      flex-direction: row;
+      align-items: center;
+    }
+    .sep {
+      width: 14px;
+      height: 1px;
+      margin: 0;
+    }
+    .highlights ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,69 @@
+# Publication automatique sur GitHub Pages à chaque modification de main.
+# Si une vérification ou la compilation échoue, rien n'est publié :
+# la version en ligne reste la dernière version valide.
+name: Publier le portfolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissions minimales : lire le code, publier sur Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; une publication en cours n'est pas annulée.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Vérifier et compiler
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer le navigateur (génération du CV PDF)
+        run: npx playwright install --with-deps chromium
+
+      - name: Vérifier les données et les types
+        run: npm run check
+
+      - name: Compiler le site, générer le CV PDF et l'image de partage
+        run: npm run build
+
+      - name: Contrôler le site compilé (liens, images, fichiers)
+        run: npm run test:dist
+
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Envoyer le site compilé
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publier
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

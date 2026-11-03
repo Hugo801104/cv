@@ -1,0 +1,373 @@
+---
+import JourneyGraph from './JourneyGraph.astro';
+import Icon from './Icon.astro';
+import type { Site } from '../lib/data';
+import { formatRange, duration } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { site } = Astro.props;
+const { experiences } = site;
+
+const kindLabel = { work: 'Entreprise', engagement: 'Engagement', other: 'Entreprise' } as const;
+const filters = [
+  { id: 'all', label: 'Tout' },
+  { id: 'work', label: 'Entreprises' },
+  { id: 'engagement', label: 'Engagements' },
+];
+---
+
+<section class="section container" id="parcours" aria-labelledby="exp-title">
+  <div class="section-head" data-reveal>
+    <span class="index">02 · Parcours</span>
+    <h2 id="exp-title">Expériences</h2>
+    <p>
+      Formation, entreprises et engagements se sont souvent déroulés en parallèle : le graphe ci-dessous les place
+      sur une même ligne de temps.
+    </p>
+  </div>
+
+  <div data-reveal>
+    <JourneyGraph site={site} />
+  </div>
+
+  <div class="filters" role="group" aria-label="Filtrer les expériences" data-reveal>
+    {
+      filters.map((f, i) => (
+        <button type="button" class="chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <ol class="timeline" data-timeline>
+    {
+      experiences.map((e) => {
+        const roles = [...e.roles];
+        const first = roles[roles.length - 1];
+        const last = roles[0];
+        const ongoing = roles.some((r) => r.end === null);
+        const compact = e.missions.length === 0;
+        return (
+          <li
+            class:list={['exp', { compact, ongoing }]}
+            id={`exp-${e.id}`}
+            data-kind={e.kind === 'other' ? 'work' : e.kind}
+            data-reveal
+          >
+            <div class="when">
+              <span class="mono range">{formatRange(first.start, last.end, true)}</span>
+              <span class="mono dur">{duration(first.start, last.end)}</span>
+            </div>
+            <div class="rail" aria-hidden="true">
+              <span class="dot" />
+            </div>
+            <article class="body">
+              <header>
+                <p class="kind mono">{kindLabel[e.kind]}</p>
+                <h3>
+                  {e.url ? (
+                    <a href={e.url} target="_blank" rel="noopener">
+                      {e.organization}
+                    </a>
+                  ) : (
+                    e.organization
+                  )}
+                </h3>
+                <p class="meta">
+                  <Icon name="pin" size={15} />
+                  <span>{e.location}</span>
+                  {e.context && <span class="ctx">· {e.context}</span>}
+                </p>
+              </header>
+
+              <ol class="roles" aria-label="Postes occupés">
+                {roles.map((r) => (
+                  <li class:list={{ current: r.end === null }}>
+                    <span class="role-title">{r.title}</span>
+                    <span class="mono role-date">{formatRange(r.start, r.end)}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <p class="summary">{e.summary}</p>
+
+              {e.missions.length > 0 && (
+                <ul class="missions">
+                  {e.missions.map((m) => (
+                    <li>{m}</li>
+                  ))}
+                </ul>
+              )}
+
+              {e.stack.length > 0 && (
+                <ul class="tags" aria-label="Technologies et domaines">
+                  {e.stack.map((s) => (
+                    <li class="tag">{s}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 48px 0 28px;
+  }
+  .chip {
+    font: 500 0.88rem/1 var(--font-body);
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .exp {
+    display: grid;
+    grid-template-columns: 150px 28px minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .exp[hidden] {
+    display: none;
+  }
+  .when {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding-top: 30px;
+    text-align: right;
+  }
+  .range {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .dur {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+  .rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--line-strong);
+  }
+  .exp:first-child .rail::before {
+    top: 34px;
+  }
+  .exp:last-child .rail::before {
+    bottom: calc(100% - 34px);
+  }
+  .dot {
+    position: relative;
+    margin-top: 30px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--ink-3);
+  }
+  .exp[data-kind='work'] .dot {
+    border-color: var(--lane-work);
+  }
+  .exp[data-kind='engagement'] .dot {
+    border-color: var(--lane-engagement);
+  }
+  .exp.ongoing .dot {
+    background: var(--lane-work);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+  .body {
+    margin: 12px 0;
+    padding: 22px 24px 24px;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .exp:target .body,
+  .exp.flash .body {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .kind {
+    color: var(--ink-3);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  h3 {
+    margin-top: 6px;
+    font-size: 1.6rem;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 0.9rem;
+  }
+  .roles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid var(--line);
+  }
+  .roles li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding: 6px 0 6px 16px;
+  }
+  .roles li::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .roles li.current::before {
+    background: var(--accent);
+  }
+  .role-title {
+    font-weight: 600;
+  }
+  .role-date {
+    color: var(--ink-3);
+    font-size: 0.78rem;
+    padding-top: 3px;
+  }
+  .summary {
+    color: var(--ink-2);
+  }
+  .missions {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .missions li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .missions li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 10px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  .exp.compact .body {
+    padding-block: 18px;
+    gap: 10px;
+  }
+  .exp.compact h3 {
+    font-size: 1.25rem;
+  }
+
+  @media (max-width: 720px) {
+    .exp {
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 0 12px;
+    }
+    .when {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 10px;
+      padding-top: 24px;
+      text-align: left;
+    }
+    .rail {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .dot {
+      margin-top: 26px;
+    }
+    .exp:first-child .rail::before {
+      top: 30px;
+    }
+    .body {
+      grid-column: 2;
+      margin-top: 8px;
+      padding: 18px;
+    }
+    h3 {
+      font-size: 1.4rem;
+    }
+  }
+</style>
+
+<script>
+  const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      timeline?.querySelectorAll<HTMLElement>('.exp').forEach((el) => {
+        el.hidden = f !== 'all' && el.dataset.kind !== f;
+      });
+    }),
+  );
+  // Un lien vers une expérience masquée par le filtre réaffiche tout
+  window.addEventListener('hashchange', () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.hidden) {
+      chips[0]?.click();
+      target.scrollIntoView();
+    }
+  });
+</script>

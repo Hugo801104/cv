@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hugo801104.github.io/cv/sitemap-index.xml

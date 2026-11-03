@@ -1,0 +1,290 @@
+---
+import Icon from './Icon.astro';
+import type { Site } from '../lib/data';
+import { formatMonth } from '../lib/data';
+
+interface Props {
+  site: Site;
+  cvUrl: string;
+}
+const { site, cvUrl } = Astro.props;
+const { profile, experiences, education } = site;
+
+const current = experiences.find((e) => e.kind === 'work' && e.roles.some((r) => r.end === null));
+const degree = education[0];
+const coreStack = site.skills
+  .filter((c) => !c.exploring)
+  .flatMap((c) => c.items.filter((i) => i.core && i.name.length <= 24).map((i) => i.name))
+  .filter((n, i, a) => a.indexOf(n) === i)
+  .slice(0, 6);
+
+const facts = [
+  current && {
+    k: 'Poste',
+    v: current.roles[0].title,
+    sub: `${current.organization} · depuis ${formatMonth(current.roles[current.roles.length - 1].start)}`,
+  },
+  degree && { k: 'Diplôme', v: degree.school, sub: `${degree.degree}, ${degree.end.slice(0, 4)}` },
+  { k: 'Basé à', v: profile.location },
+  { k: 'Langues', v: profile.languages.map((l) => l.name).join(' · ') },
+].filter(Boolean) as { k: string; v: string; sub?: string }[];
+
+const icons: Record<string, 'linkedin' | 'github'> = { LinkedIn: 'linkedin', GitHub: 'github' };
+---
+
+<section class="hero" id="top" aria-labelledby="hero-name">
+  <div class="grid-paper" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-main">
+      <p class="role mono">
+        <span class="pulse" aria-hidden="true"></span>
+        {profile.currentRole}
+      </p>
+      <h1 id="hero-name" class="name">
+        <span>{profile.firstName}</span>
+        <span>{profile.lastName}<span class="dot" aria-hidden="true">.</span></span>
+      </h1>
+      <p class="tagline">{profile.tagline}</p>
+      <p class="intro">{profile.intro}</p>
+
+      <div class="cta">
+        <a class="btn btn-primary" href={cvUrl} download>
+          <Icon name="download" />
+          Télécharger mon CV
+        </a>
+        <a class="btn" href="#projets">
+          Voir les projets
+          <Icon name="arrow" />
+        </a>
+      </div>
+
+      <ul class="socials" aria-label="Profils professionnels">
+        {
+          profile.links.map((l) => (
+            <li>
+              <a href={l.url} rel="me noopener" target="_blank">
+                {icons[l.label] && <Icon name={icons[l.label]} />}
+                <span>{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={`mailto:${profile.email}`}>
+            <Icon name="mail" />
+            <span>E-mail</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <aside class="spec card" aria-label="En bref">
+      <div class="spec-head mono">
+        <span>profil.yaml</span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <dl>
+        {
+          facts.map((f) => (
+            <div class="row">
+              <dt class="mono">{f.k}</dt>
+              <dd>
+                <span class="v">{f.v}</span>
+                {f.sub && <span class="sub">{f.sub}</span>}
+              </dd>
+            </div>
+          ))
+        }
+        <div class="row">
+          <dt class="mono">Stack</dt>
+          <dd>
+            <ul class="tags">
+              {coreStack.map((s) => <li class="tag">{s}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      {profile.availability && <p class="availability">{profile.availability}</p>}
+    </aside>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(40px, 8vw, 96px);
+    isolation: isolate;
+  }
+  .grid-paper {
+    position: absolute;
+    inset: -68px 0 -80px;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 80% 70% at 30% 35%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 35%, #000 30%, transparent 75%);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 72px);
+    align-items: end;
+  }
+  .role {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    color: var(--ink-2);
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+  .name {
+    margin-top: 22px;
+    font-size: clamp(3.4rem, 11.5vw, 8.6rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    display: flex;
+    flex-direction: column;
+  }
+  .name .dot {
+    color: var(--accent);
+  }
+  .tagline {
+    margin-top: 28px;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    max-width: 24ch;
+  }
+  .intro {
+    margin-top: 16px;
+    color: var(--ink-2);
+    max-width: 56ch;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 28px;
+    list-style: none;
+  }
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .socials a:hover {
+    color: var(--accent);
+  }
+
+  .spec {
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .spec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+  .dots {
+    display: flex;
+    gap: 5px;
+  }
+  .dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .dots i:first-child {
+    background: var(--accent);
+  }
+  dl {
+    margin: 0;
+    padding: 6px 18px 10px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  dt {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    padding-top: 3px;
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .v {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+  .availability {
+    margin: 0 18px 16px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

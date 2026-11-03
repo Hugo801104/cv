@@ -1,0 +1,86 @@
+# ─────────────────────────────────────────────────────────────
+#  COMPÉTENCES — par catégorie
+#  « where » (facultatif) indique où la compétence a été pratiquée :
+#  c'est la preuve affichée à côté, à la place d'une jauge.
+#  core: true = compétence mise en avant (repérée visuellement).
+#  Ne renseigner que des compétences réellement pratiquées.
+# ─────────────────────────────────────────────────────────────
+
+- id: langages
+  label: Langages de programmation
+  items:
+    - { name: Progress ABL (OpenEdge), where: Proginov, core: true }
+    - { name: TypeScript, where: "Unisphere, projets", core: true }
+    - { name: Python, where: "Projets, IMT Atlantique", core: true }
+    - { name: JavaScript, where: "Unisphere, projets" }
+    - { name: Java, where: IMT Atlantique }
+    - { name: SQL }
+    - { name: HTML / CSS, where: "Projets, BNP Paribas" }
+
+- id: dev
+  label: Développement logiciel
+  items:
+    - { name: Vue.js, where: Unisphere, core: true }
+    - { name: React, where: Le Grand Savoir }
+    - { name: Node.js, where: Unisphere }
+    - { name: Vite, where: Projets }
+    - { name: Applications web installables (PWA), where: Projets }
+    - { name: Flask }
+    - { name: Streamlit, where: Fuel Price Alert }
+    - { name: "Tests automatisés (Vitest, pytest)", where: Projets }
+    - { name: Accessibilité web, where: BNP Paribas }
+
+- id: bdd
+  label: Bases de données
+  items:
+    - { name: Base de données Progress OpenEdge, where: Proginov }
+    - { name: PostgreSQL (Supabase), where: Projets }
+    - { name: SQL }
+    - { name: IndexedDB, where: Le Grand Savoir }
+
+- id: erp
+  label: ERP et systèmes d'information
+  items:
+    - { name: ERP Proginov, where: Proginov, core: true }
+    - { name: Gestion d'entrepôt (WMS), where: Proginov }
+    - { name: Analyse de règles métier, where: Proginov, core: true }
+    - { name: Validation fonctionnelle, where: Proginov }
+    - { name: Management de la qualité, where: Junior Atlantique }
+    - { name: Microsoft Power BI }
+
+- id: data
+  label: Data et intelligence artificielle
+  items:
+    - { name: Modélisation et simulation numérique, where: Simulateur PV, core: true }
+    - { name: "pvlib, pandas, NumPy", where: Simulateur PV }
+    - { name: Pyodide (Python dans le navigateur), where: Simulateur PV }
+    - { name: Intégration d'agents IA (Claude Code), where: Le Grand Savoir }
+    - { name: Excel avancé, where: Certification ICDL }
+
+- id: devops
+  label: DevOps et MLOps
+  items:
+    - { name: Git, where: "Unisphere, projets", core: true }
+    - { name: "GitHub Actions (CI/CD, tâches planifiées)", where: Projets, core: true }
+    - { name: Docker, where: Fuel Price Alert }
+    - { name: "GitHub Pages, Vercel", where: Projets }
+
+- id: outils
+  label: Outils et méthodes
+  items:
+    - { name: Méthodes Agiles, where: Unisphere }
+    - { name: "GitLab, GitHub" }
+    - { name: Figma }
+    - { name: LaTeX }
+    - { name: Suite Microsoft Office }
+    - { name: Lean Startup, where: IMT Atlantique }
+
+# Ce qui suit est affiché à part, comme centres d'intérêt techniques
+# (pas comme des compétences acquises).
+- id: exploring
+  label: En cours d'exploration
+  exploring: true
+  items:
+    - { name: Machine Learning }
+    - { name: MLOps (mise en production de modèles) }
+    - { name: IA générative et agents }

@@ -1,0 +1,425 @@
+---
+// CV au format A4 : consultable en ligne, imprimable, et source du PDF
+// généré automatiquement (scripts/postbuild.mjs). Même données que le site.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { loadSite, formatRange } from '../lib/data';
+
+const site = await loadSite();
+const { profile, experiences, education, skills, projects } = site;
+const base = import.meta.env.BASE_URL;
+const siteUrl = new URL(base, Astro.site).href;
+const fullName = `${profile.firstName} ${profile.lastName}`;
+const work = experiences.filter((e) => e.kind !== 'engagement');
+// Sur le CV papier, on ne garde que les engagements détaillés (avec missions).
+const engagements = experiences.filter((e) => e.kind === 'engagement' && e.missions.length > 0);
+const skillCats = skills.filter((c) => !c.exploring);
+// Version courte d'un nom de compétence : « PostgreSQL (Supabase) » → « PostgreSQL »
+const bare = (n: string) => n.replace(/\s*\(.*?\)/g, '');
+const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<Base site={site} title={`CV · ${fullName}`} light bodyClass="resume-body">
+  <div class="toolbar" data-noprint>
+    <a href={base} class="back">← Retour au portfolio</a>
+    <div class="tb-actions">
+      <button type="button" class="tb-btn" onclick="window.print()"><Icon name="print" size={16} /> Imprimer</button>
+      <a class="tb-btn primary" href={`${base}hugo-jasmin-cv.pdf`} download><Icon name="download" size={16} /> PDF</a>
+    </div>
+  </div>
+
+  <main class="page" id="cv">
+    <header class="head">
+      <div>
+        <h1>{fullName}</h1>
+        <p class="title">{profile.title}</p>
+      </div>
+      <ul class="contact">
+        <li><Icon name="pin" size={13} />{profile.location}</li>
+        <li><Icon name="mail" size={13} /><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        {profile.phone && <li><Icon name="arrow" size={13} />{profile.phone}</li>}
+        {
+          profile.links.map((l) => (
+            <li>
+              <Icon name={l.label === 'GitHub' ? 'github' : 'linkedin'} size={13} />
+              <a href={l.url}>{short(l.url)}</a>
+            </li>
+          ))
+        }
+        <li><Icon name="external" size={13} /><a href={siteUrl}>{short(siteUrl)}</a></li>
+      </ul>
+    </header>
+
+    <p class="intro">{profile.intro}</p>
+
+    <div class="cols">
+      <div class="main">
+        <section>
+          <h2>Expérience professionnelle</h2>
+          {
+            work.map((e) => (
+              <article class="item">
+                <div class="item-head">
+                  <h3>
+                    {e.organization}
+                    <span class="loc">· {e.location}</span>
+                  </h3>
+                </div>
+                {e.roles.map((r) => (
+                  <p class="role">
+                    <span>{r.title}</span>
+                    <span class="date">{formatRange(r.start, r.end)}</span>
+                  </p>
+                ))}
+                {e.missions.length > 0 ? (
+                  <ul>
+                    {e.missions.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="desc">{e.summary}</p>
+                )}
+                {e.stack.length > 0 && <p class="stack">{e.stack.join(' · ')}</p>}
+              </article>
+            ))
+          }
+        </section>
+
+        <section>
+          <h2>Projets personnels</h2>
+          {
+            projects.map((p) => (
+              <article class="item proj">
+                <p class="role">
+                  <span>
+                    <strong>{p.data.title}</strong> — {p.data.summary}
+                  </span>
+                </p>
+                <p class="stack">
+                  {p.data.stack.join(' · ')}
+                </p>
+              </article>
+            ))
+          }
+        </section>
+
+        <section>
+          <h2>Engagements</h2>
+          {
+            engagements.map((e) => (
+              <article class="item">
+                <h3>
+                  {e.organization}
+                  <span class="loc">· {e.location}</span>
+                </h3>
+                {e.roles.map((r) => (
+                  <p class="role">
+                    <span>{r.title}</span>
+                    <span class="date">{formatRange(r.start, r.end)}</span>
+                  </p>
+                ))}
+                <p class="desc">{e.summary}</p>
+              </article>
+            ))
+          }
+        </section>
+      </div>
+
+      <aside class="side">
+        <section>
+          <h2>Formation</h2>
+          {
+            education.map((e) => (
+              <article class="item">
+                <h3>{e.degree}</h3>
+                <p class="school">
+                  {e.school}, {e.location}
+                </p>
+                <p class="date">{formatRange(e.start, e.end)}</p>
+                {e.field && <p class="desc">{e.field}</p>}
+                {e.details.map((d) => (
+                  <p class="desc">{d}</p>
+                ))}
+              </article>
+            ))
+          }
+        </section>
+
+        <section>
+          <h2>Compétences</h2>
+          {
+            skillCats.map((c) => (
+              <div class="sk">
+                <h3>{c.label}</h3>
+                <p>{[...new Set(c.items.map((i) => bare(i.name)))].join(', ')}</p>
+              </div>
+            ))
+          }
+        </section>
+
+        <section>
+          <h2>Langues</h2>
+          {
+            profile.languages.map((l) => (
+              <p class="lang">
+                <strong>{l.name}</strong> — {l.level}
+                {l.detail && ` (${l.detail})`}
+              </p>
+            ))
+          }
+        </section>
+
+        <section>
+          <h2>Certifications</h2>
+          <ul class="plain">{profile.certifications.filter((c) => !/musical/i.test(c.name)).map((c) => <li>{c.name}</li>)}</ul>
+        </section>
+
+        <section>
+          <h2>Centres d'intérêt</h2>
+          <p class="desc">{profile.interests.map((i) => i.label).join(' · ')}</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .resume-body {
+    background: var(--bg-sunken);
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+  .toolbar {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .tb-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: 600 13px/1 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tb-btn.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 40px;
+    padding: 11mm 12mm 9mm;
+    background: #fff;
+    color: #16181d;
+    box-shadow: var(--shadow);
+  }
+  .page a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8mm;
+    padding-bottom: 4mm;
+    border-bottom: 2px solid #16181d;
+  }
+  .head h1 {
+    font-size: 24pt;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .head .title {
+    margin-top: 2mm;
+    font-family: var(--font-display);
+    font-size: 11.5pt;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .contact {
+    list-style: none;
+    display: grid;
+    gap: 0.8mm;
+    font-size: 7.8pt;
+    color: #474b55;
+    text-align: right;
+  }
+  .contact li {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.6mm;
+  }
+  .contact svg {
+    color: var(--accent);
+  }
+  .intro {
+    margin: 3mm 0 0;
+    font-size: 8.8pt;
+    color: #2b2e35;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    gap: 6mm;
+  }
+  .page h2 {
+    margin: 3.4mm 0 1.6mm;
+    padding-bottom: 1mm;
+    font-family: var(--font-mono);
+    font-size: 7.6pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    border-bottom: 0.5pt solid #d9d5cc;
+  }
+  .page h3 {
+    font-family: var(--font-display);
+    font-size: 10pt;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .loc {
+    margin-left: 0.3em;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 8pt;
+    color: #6b6f78;
+  }
+  .item {
+    margin-bottom: 2.3mm;
+    break-inside: avoid;
+  }
+  .role {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+    font-weight: 600;
+    color: #2b2e35;
+  }
+  .proj .role {
+    font-weight: 400;
+  }
+  .date {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 7.3pt;
+    font-weight: 400;
+    color: #6b6f78;
+  }
+  .page ul {
+    list-style: none;
+    margin-top: 1mm;
+  }
+  .page .item li {
+    position: relative;
+    padding-left: 3.2mm;
+  }
+  .page .item li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 1.6mm;
+    height: 0.7pt;
+    background: var(--accent);
+  }
+  .stack {
+    margin-top: 0.8mm;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    color: #6b6f78;
+  }
+  .desc {
+    color: #474b55;
+  }
+  .side .item {
+    margin-bottom: 2mm;
+  }
+  .side h3 {
+    font-size: 9pt;
+  }
+  .school {
+    color: #2f5d8a;
+    font-weight: 600;
+  }
+  .sk {
+    margin-bottom: 1.3mm;
+  }
+  .sk h3 {
+    font-family: var(--font-body);
+    font-size: 7.8pt;
+    font-weight: 700;
+  }
+  .sk p {
+    color: #474b55;
+  }
+  .lang {
+    margin-bottom: 0.8mm;
+  }
+  .plain li {
+    padding: 0.3mm 0;
+    color: #474b55;
+  }
+
+  @media print {
+    [data-noprint] {
+      display: none !important;
+    }
+    .resume-body {
+      background: #fff;
+    }
+    .page {
+      margin: 0;
+      min-height: 0;
+      box-shadow: none;
+    }
+  }
+  @media screen and (max-width: 820px) {
+    .toolbar {
+      padding: 12px 16px;
+    }
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0 0 24px;
+      padding: 24px 16px;
+    }
+    .head,
+    .cols {
+      display: block;
+    }
+    .contact {
+      margin-top: 12px;
+      text-align: left;
+    }
+    .contact li {
+      justify-content: flex-start;
+    }
+  }
+</style>

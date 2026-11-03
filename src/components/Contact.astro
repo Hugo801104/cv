@@ -1,0 +1,298 @@
+---
+import Icon from './Icon.astro';
+import type { Site } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { profile } = Astro.props.site;
+const icons: Record<string, 'linkedin' | 'github'> = { LinkedIn: 'linkedin', GitHub: 'github' };
+---
+
+<section class="section container" id="contact" aria-labelledby="contact-title">
+  <div class="contact card">
+    <div class="left" data-reveal>
+      <span class="index mono">06 · Contact</span>
+      <h2 id="contact-title">Discutons-en.</h2>
+      <p class="lead">
+        Une opportunité, une question sur un projet ou simplement un échange : écrivez-moi, je réponds rapidement.
+      </p>
+      <ul class="direct">
+        <li>
+          <a href={`mailto:${profile.email}`}>
+            <Icon name="mail" />
+            <span>
+              <span class="k mono">E-mail</span>
+              <span class="v">{profile.email}</span>
+            </span>
+          </a>
+        </li>
+        {
+          profile.phone && (
+            <li>
+              <a href={`tel:${profile.phone.replace(/\s/g, '')}`}>
+                <Icon name="arrow" />
+                <span>
+                  <span class="k mono">Téléphone</span>
+                  <span class="v">{profile.phone}</span>
+                </span>
+              </a>
+            </li>
+          )
+        }
+        {
+          profile.links.map((l) => (
+            <li>
+              <a href={l.url} target="_blank" rel="me noopener">
+                {icons[l.label] ? <Icon name={icons[l.label]} /> : <Icon name="external" />}
+                <span>
+                  <span class="k mono">{l.label}</span>
+                  <span class="v">{l.handle}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <form
+      class="form"
+      action={profile.contactForm.endpoint.replace('/ajax/', '/')}
+      method="POST"
+      data-contact-form
+      data-endpoint={profile.contactForm.endpoint}
+      data-reveal
+    >
+      <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <div class="hp" aria-hidden="true">
+        <label>Ne pas remplir <input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="field">
+        <label for="cf-name">Nom</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="cf-email">E-mail</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+      </div>
+      <div class="field">
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit" data-submit>
+        Envoyer le message
+        <Icon name="arrow" />
+      </button>
+      <p class="status" role="status" aria-live="polite" data-status></p>
+      <p class="note">Envoi via le service FormSubmit. Vos coordonnées ne servent qu'à vous répondre.</p>
+    </form>
+  </div>
+</section>
+
+<footer class="footer container">
+  <p class="mono">© {new Date().getFullYear()} {profile.firstName} {profile.lastName}</p>
+  <p class="mono">
+    Mis à jour le {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+  </p>
+  <a class="mono" href={`${import.meta.env.BASE_URL}resume/`}>Version CV en ligne</a>
+  <a class="mono" href="#top">Haut de page ↑</a>
+</footer>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 72px);
+    padding: clamp(28px, 5vw, 56px);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(120deg, #000, transparent 55%);
+    -webkit-mask-image: linear-gradient(120deg, #000, transparent 55%);
+    pointer-events: none;
+  }
+  .left,
+  .form {
+    position: relative;
+  }
+  .index {
+    color: var(--accent);
+  }
+  h2 {
+    margin-top: 14px;
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .lead {
+    margin-top: 16px;
+    color: var(--ink-2);
+    max-width: 42ch;
+  }
+  .direct {
+    list-style: none;
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .direct a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .direct a > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .k {
+    font-size: 0.7rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .v {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .direct a:hover .v {
+    color: var(--accent);
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 130px;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+  }
+  .form .btn {
+    align-self: flex-start;
+  }
+  .form .btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .status {
+    min-height: 1.5em;
+    font-weight: 600;
+  }
+  .status.ok {
+    color: var(--lane-engagement);
+  }
+  .status.err {
+    color: var(--accent);
+  }
+  .note {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-top: 56px;
+    padding-bottom: 40px;
+    color: var(--ink-3);
+  }
+  .footer a {
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const setStatus = (msg: string, kind: 'ok' | 'err' | '') => {
+      status.textContent = msg;
+      status.className = `status ${kind}`;
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form).entries());
+      if (data._honey) return; // robot
+      submit.disabled = true;
+      setStatus('Envoi en cours…', '');
+      try {
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && String(json.success) === 'true') {
+          form.reset();
+          setStatus('Merci, votre message a bien été envoyé. Je vous réponds rapidement.', 'ok');
+        } else {
+          throw new Error(json.message || `HTTP ${res.status}`);
+        }
+      } catch {
+        setStatus(
+          "Le message n'a pas pu être envoyé. Vous pouvez m'écrire directement à l'adresse e-mail indiquée.",
+          'err',
+        );
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

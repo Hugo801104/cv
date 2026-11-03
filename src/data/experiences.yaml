@@ -1,0 +1,103 @@
+# ─────────────────────────────────────────────────────────────
+#  EXPÉRIENCES
+#  Une entrée = une organisation. Plusieurs postes dans la même
+#  organisation se mettent dans « roles » (les missions ne sont
+#  écrites qu'une fois, pas de répétition).
+#
+#  Dates : "AAAA-MM". Poste en cours : end: null
+#  kind : work (entreprise) | engagement (associatif) | other
+#  id : identifiant unique, sans espace (sert aux liens internes)
+#  Ordre : du plus récent au plus ancien.
+# ─────────────────────────────────────────────────────────────
+
+- id: proginov
+  kind: work
+  organization: Proginov
+  url: https://www.proginov.com
+  location: La Chevrolière (44)
+  context: Éditeur de logiciels de gestion (ERP) et hébergeur
+  roles:
+    - title: Analyste programmeur
+      start: "2026-10"
+      end: null
+    - title: Analyste programmeur, contrat de professionnalisation
+      start: "2025-09"
+      end: "2026-09"
+  summary: >-
+    Développement et évolution de fonctionnalités de l'ERP Proginov, depuis
+    l'analyse des règles métier jusqu'à la validation.
+  missions:
+    - Développer de nouvelles fonctionnalités en Progress OpenEdge (ABL) dans le cadre de projets ERP.
+    - Analyser des programmes existants pour en comprendre les règles métier avant de les faire évoluer.
+    - Contribuer à la migration d'un module de gestion d'entrepôt (WMS).
+    - Réaliser les tests et participer à la validation fonctionnelle des développements.
+  stack: [Progress OpenEdge (ABL), ERP, WMS, Tests fonctionnels]
+
+- id: unisphere
+  kind: work
+  organization: Unisphere GmbH
+  url: https://www.unisphere.de
+  location: Constance, Allemagne
+  context: Logiciels d'automatisation des opérations de vol de drones et de taxis aériens
+  roles:
+    - title: Développeur logiciel front-end (stage)
+      start: "2025-04"
+      end: "2025-08"
+  summary: >-
+    Amélioration de la plateforme de planification de vol, utilisée par des
+    opérateurs de drones pour des vols hors vue (BVLOS).
+  missions:
+    - Développer des modules de modélisation des conditions de vol en temps réel.
+    - Permettre l'import de trajets de vol dans la plateforme.
+    - Resimuler automatiquement des routes selon des paramètres dynamiques (météo, autonomie).
+    - Travailler en anglais dans une équipe pluridisciplinaire et internationale, en méthode Agile.
+  stack: [Vue.js, TypeScript, Node.js, Git, Agile]
+
+- id: junior-atlantique
+  kind: engagement
+  organization: Junior Atlantique
+  location: Nantes
+  context: Junior-Entreprise d'IMT Atlantique
+  roles:
+    - title: Membre du comité d'orientation stratégique
+      start: "2024-12"
+      end: "2026-08"
+    - title: Responsable qualité, RSE et suivi de la trésorerie
+      start: "2023-10"
+      end: "2024-12"
+  summary: >-
+    Pilotage du système qualité et lancement de la démarche RSE de la
+    Junior-Entreprise, puis participation à ses orientations stratégiques.
+  missions:
+    - Mettre en œuvre et suivre le système qualité interne (revue des livrables, audits, conformité aux normes CNJE).
+    - Formaliser et améliorer les processus internes (cycle de vie projet, gestion documentaire).
+    - Lancer une démarche RSE structurée (diagnostic, plan d'action, sensibilisation des membres).
+    - Participer à l'audit annuel de la CNJE (qualité et développement durable).
+  stack: [Management de la qualité, Amélioration continue, RSE, Audit]
+
+- id: saica
+  kind: other
+  organization: Saica Pack
+  location: Poix-de-Picardie (80)
+  context: Industrie de l'emballage carton
+  roles:
+    - title: Stage opérateur
+      start: "2024-06"
+      end: "2024-06"
+  summary: >-
+    Assistance à la conduite de machines, optimisation de la production et
+    soutien technique.
+  missions: []
+  stack: []
+
+- id: aes
+  kind: engagement
+  organization: Association d'entraide scolaire
+  location: Nantes
+  roles:
+    - title: Bénévole, accompagnement scolaire
+      start: "2023-12"
+      end: "2024-06"
+  summary: Accompagnement hebdomadaire d'une élève de CP.
+  missions: []
+  stack: []

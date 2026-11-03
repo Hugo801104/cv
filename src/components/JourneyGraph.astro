@@ -1,0 +1,349 @@
+---
+// Graphe de parcours : formation, entreprises et engagements sur une même
+// échelle de temps, pour voir d'un coup d'œil ce qui s'est déroulé en parallèle.
+// Entièrement calculé à partir des fichiers de données.
+import type { Site } from '../lib/data';
+import { toYear, formatRange, duration } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { experiences, education } = Astro.props.site;
+
+type Item = {
+  key: string;
+  href: string;
+  label: string;
+  detail: string;
+  start: number;
+  end: number;
+  ongoing: boolean;
+  nodes: number[]; // changements de poste
+};
+
+const now = toYear(null);
+const MIN_W = 720; // largeur minimale du graphe (px) ; défilement horizontal en dessous
+const PX_PER_CHAR = 6.6;
+
+const educationItems: Item[] = education.map((e) => ({
+  key: e.id,
+  href: `#edu-${e.id}`,
+  label: e.school,
+  detail: `${e.degree} · ${formatRange(e.start, e.end)}`,
+  start: toYear(e.start),
+  end: toYear(e.end),
+  ongoing: false,
+  nodes: [],
+}));
+
+const expItem = (e: Site['experiences'][number]): Item => {
+  const roles = [...e.roles].sort((a, b) => toYear(a.start) - toYear(b.start));
+  const first = roles[0];
+  const last = roles[roles.length - 1];
+  const ongoing = last.end === null;
+  return {
+    key: e.id,
+    href: `#exp-${e.id}`,
+    label: e.organization,
+    detail: `${last.title} · ${formatRange(first.start, last.end)} · ${duration(first.start, last.end)}`,
+    start: toYear(first.start),
+    end: Math.max(toYear(last.end) + (ongoing ? 0 : 1 / 12), toYear(first.start) + 1 / 12),
+    ongoing,
+    nodes: roles.slice(1).map((r) => toYear(r.start)),
+  };
+};
+
+const lanes = [
+  { id: 'education', label: 'Formation', items: educationItems },
+  { id: 'work', label: 'Entreprises', items: experiences.filter((e) => e.kind !== 'engagement').map(expItem) },
+  { id: 'engagement', label: 'Engagements', items: experiences.filter((e) => e.kind === 'engagement').map(expItem) },
+].filter((l) => l.items.length);
+
+const allItems = lanes.flatMap((l) => l.items);
+const from = Math.floor(Math.min(...allItems.map((i) => i.start)));
+const to = Math.max(now, ...allItems.map((i) => i.end)) + 0.35;
+const span = to - from;
+const pct = (y: number) => ((y - from) / span) * 100;
+
+// Répartition en pistes (aucun chevauchement) et position des étiquettes
+const laid = lanes.map((lane) => {
+  const tracks: { items: (Item & { below: boolean })[]; lastEnd: number; lastLabelEnd: number }[] = [];
+  for (const item of [...lane.items].sort((a, b) => a.start - b.start)) {
+    let track = tracks.find((t) => t.lastEnd <= item.start + 0.01);
+    if (!track) {
+      track = { items: [], lastEnd: -Infinity, lastLabelEnd: -Infinity };
+      tracks.push(track);
+    }
+    const labelSpan = ((item.label.length * PX_PER_CHAR + 16) / MIN_W) * span;
+    const below = item.start < track.lastLabelEnd;
+    if (!below) track.lastLabelEnd = item.start + labelSpan;
+    track.items.push({ ...item, below });
+    track.lastEnd = item.end;
+  }
+  return { ...lane, tracks };
+});
+
+const years: number[] = [];
+for (let y = from; y <= Math.floor(to); y++) years.push(y);
+---
+
+<figure class="journey card" data-journey>
+  <figcaption class="visually-hidden">
+    Chronologie du parcours : formation, entreprises et engagements de {from} à aujourd'hui.
+  </figcaption>
+  <div class="scroller" tabindex="0" aria-label="Graphe du parcours (faire défiler horizontalement sur petit écran)">
+    <div class="plot" style={`min-width:${MIN_W}px`}>
+     <div class="area">
+      <div class="now" style={`left:${pct(now)}%`} aria-hidden="true"><span class="mono">aujourd'hui</span></div>
+      {
+        laid.map((lane) => (
+          <div class={`lane lane-${lane.id}`}>
+            <div class="lane-label mono">{lane.label}</div>
+            <div class="lane-tracks">
+              {lane.tracks.map((track) => (
+                <div class="track">
+                  {track.items.map((item) => (
+                    <a
+                      class:list={['seg', { ongoing: item.ongoing, below: item.below, point: item.end - item.start < 0.15 }]}
+                      href={item.href}
+                      style={`left:${pct(item.start)}%;width:${pct(item.end) - pct(item.start)}%`}
+                      data-detail={`${item.label} — ${item.detail}`}
+                      aria-label={`${item.label} : ${item.detail}`}
+                    >
+                      <span class="bar" aria-hidden="true" />
+                      <span class="node" aria-hidden="true" />
+                      {item.nodes.map((n) => (
+                        <span
+                          class="node mid"
+                          aria-hidden="true"
+                          style={`left:${((n - item.start) / (item.end - item.start)) * 100}%`}
+                        />
+                      ))}
+                      <span class="label" aria-hidden="true">
+                        {item.label}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="axis" aria-hidden="true">
+        {
+          years.map((y) => (
+            <span class="mono" style={`left:${pct(y)}%`}>
+              {y}
+            </span>
+          ))
+        }
+      </div>
+     </div>
+    </div>
+  </div>
+  <p class="readout" aria-live="polite" data-readout>
+    <span class="mono hint">Survolez ou sélectionnez une période pour afficher le détail, cliquez pour y accéder.</span>
+  </p>
+</figure>
+
+<style>
+  .journey {
+    padding: 22px 0 0;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .scroller {
+    overflow-x: auto;
+    padding: 0 22px;
+    scrollbar-width: thin;
+  }
+  .scroller:focus-visible {
+    outline-offset: -2px;
+  }
+  .plot {
+    padding: 18px 12px 0 104px;
+  }
+  .area {
+    position: relative;
+  }
+  .lane {
+    position: relative;
+    border-bottom: 1px dashed var(--line);
+  }
+  .lane-label {
+    position: absolute;
+    left: -104px;
+    width: 96px;
+    margin-top: 26px;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .lane-tracks {
+    padding: 6px 0 10px;
+  }
+  .track {
+    position: relative;
+    height: 46px;
+  }
+  .lane-education {
+    --c: var(--lane-education);
+  }
+  .lane-work {
+    --c: var(--lane-work);
+  }
+  .lane-engagement {
+    --c: var(--lane-engagement);
+  }
+
+  .seg {
+    position: absolute;
+    bottom: 10px;
+    height: 32px;
+    text-decoration: none;
+    color: var(--ink);
+    border-radius: 6px;
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    border-radius: 6px;
+    background: var(--c);
+    opacity: 0.85;
+    transition: height 0.2s, opacity 0.2s;
+  }
+  .seg.ongoing .bar {
+    background: linear-gradient(90deg, var(--c) 70%, color-mix(in srgb, var(--c) 15%, transparent));
+  }
+  .node {
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 12px;
+    height: 12px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--bg-raised);
+    border: 2.5px solid var(--c);
+    transition: transform 0.2s;
+  }
+  .node.mid {
+    margin-left: -6px;
+  }
+  .seg.point .bar {
+    display: none;
+  }
+  .label {
+    position: absolute;
+    left: 0;
+    bottom: 14px;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .seg.below .label {
+    bottom: -20px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .seg:hover .bar,
+  .seg:focus-visible .bar,
+  .seg.is-active .bar {
+    height: 10px;
+    opacity: 1;
+  }
+  .seg:hover .node,
+  .seg:focus-visible .node {
+    transform: scale(1.2);
+  }
+  .seg:hover .label,
+  .seg:focus-visible .label {
+    color: var(--c);
+  }
+  .seg:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .now {
+    position: absolute;
+    top: -6px;
+    bottom: 26px;
+    border-left: 1.5px dashed var(--accent);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .now span {
+    position: absolute;
+    top: -14px;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    color: var(--accent);
+    background: var(--bg-raised);
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .axis {
+    position: relative;
+    height: 30px;
+    margin-left: 0;
+  }
+  .axis span {
+    position: absolute;
+    top: 8px;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .axis span::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -9px;
+    height: 5px;
+    border-left: 1px solid var(--line-strong);
+  }
+  .readout {
+    min-height: 54px;
+    margin: 0;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-sunken);
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .hint {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((fig) => {
+    const out = fig.querySelector<HTMLElement>('[data-readout]')!;
+    const initial = out.innerHTML;
+    fig.querySelectorAll<HTMLAnchorElement>('.seg').forEach((seg) => {
+      const show = () => (out.textContent = seg.dataset.detail ?? '');
+      seg.addEventListener('mouseenter', show);
+      seg.addEventListener('focus', show);
+      seg.addEventListener('mouseleave', () => (out.innerHTML = initial));
+      seg.addEventListener('click', () => {
+        const target = document.querySelector<HTMLElement>(seg.getAttribute('href')!);
+        if (!target) return;
+        target.classList.remove('flash');
+        void target.offsetWidth;
+        target.classList.add('flash');
+      });
+    });
+    // Sur petit écran, afficher la période la plus récente
+    const scroller = fig.querySelector<HTMLElement>('.scroller')!;
+    scroller.scrollLeft = scroller.scrollWidth;
+  });
+</script>

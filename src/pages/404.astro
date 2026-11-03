@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/data';
+const site = await loadSite();
+const base = import.meta.env.BASE_URL;
+---
+
+<Base site={site} title="Page introuvable" noindex>
+  <main class="nf container">
+    <p class="mono code">404</p>
+    <h1>Cette page n'existe pas.</h1>
+    <p>Le lien est peut-être ancien ou mal recopié.</p>
+    <a class="btn btn-primary" href={base}>Retour au portfolio</a>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .code {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+  }
+  p {
+    color: var(--ink-2);
+  }
+</style>

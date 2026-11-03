@@ -1,0 +1,128 @@
+# ─────────────────────────────────────────────────────────────
+#  PROFIL — identité, accroche, présentation, liens, contact
+#  Modifiez librement les textes. Le site et le CV PDF se mettent
+#  à jour automatiquement au prochain « push » sur main.
+# ─────────────────────────────────────────────────────────────
+
+firstName: Hugo
+lastName: Jasmin
+
+# Titre principal (accueil, CV, référencement)
+title: Ingénieur logiciel · Analyste programmeur ERP
+# Ligne courte au-dessus du nom
+currentRole: Analyste programmeur chez Proginov
+location: Nantes, Pays de la Loire
+# Accroche (grande phrase de l'accueil)
+tagline: Du besoin métier au logiciel qui tourne en production.
+# Présentation courte (accueil + CV PDF)
+intro: >-
+  Ingénieur diplômé d'IMT Atlantique, je développe et fais évoluer des
+  fonctionnalités de l'ERP Proginov. En parallèle, je conçois des applications
+  web et des outils de simulation, et j'oriente mon parcours vers l'intelligence
+  artificielle et le MLOps.
+
+# Disponibilité affichée (laisser vide pour masquer)
+availability: ""
+
+# Présentation complète (section « À propos »). Un élément = un paragraphe.
+about:
+  - >-
+    Ingénieur diplômé d'IMT Atlantique, je travaille chez Proginov, éditeur
+    d'ERP et hébergeur basé près de Nantes. J'y ai effectué mon contrat de
+    professionnalisation avant d'y poursuivre comme analyste programmeur.
+    Mon travail consiste d'abord à comprendre : lire un existant riche, en
+    extraire les règles métier, puis développer en Progress OpenEdge des
+    évolutions qui s'y intègrent proprement et les faire valider.
+  - >-
+    Auparavant, un stage de cinq mois chez Unisphere, à Constance (Allemagne),
+    m'a fait travailler côté front-end sur une plateforme de planification de
+    vols de drones, en Vue.js et TypeScript, au sein d'une équipe
+    internationale en méthode Agile.
+  - >-
+    Sur mon temps personnel, je mène des projets complets, de la modélisation
+    jusqu'à la mise en ligne : un simulateur photovoltaïque dont le moteur
+    Python s'exécute dans le navigateur, des applications web installables
+    qui fonctionnent hors connexion, des automatisations avec GitHub Actions.
+
+# Domaines de prédilection (puces de la section « À propos »)
+focus:
+  - label: ERP et systèmes d'information
+    text: Analyse de l'existant, règles métier, évolutions fonctionnelles.
+  - label: Développement logiciel
+    text: Du modèle de données à l'interface, avec tests et déploiement continu.
+  - label: Données et modélisation
+    text: Calcul scientifique en Python, simulation, indicateurs.
+  - label: IA, Machine Learning, MLOps
+    text: Le domaine vers lequel je souhaite faire évoluer mon parcours.
+
+# Objectif d'évolution (encadré de la section « À propos »)
+goal: >-
+  Continuer à faire le lien entre les besoins métier et les solutions
+  logicielles, en y intégrant progressivement l'IA et le Machine Learning,
+  jusqu'à leur mise en production (MLOps).
+
+# Coordonnées
+email: hugo.jasmin@imt-atlantique.org
+# Téléphone : décommentez la ligne pour l'afficher sur le site et le CV
+# phone: "+33 6 78 29 66 59"
+
+links:
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/hugo-jasmin
+    handle: in/hugo-jasmin
+  - label: GitHub
+    url: https://github.com/Hugo801104
+    handle: Hugo801104
+
+# Formulaire de contact (service gratuit FormSubmit, sans backend).
+# Les messages sont envoyés à l'adresse ci-dessous.
+contactForm:
+  endpoint: https://formsubmit.co/ajax/hugo.jasmin@imt-atlantique.org
+
+# Langues
+languages:
+  - name: Français
+    level: Langue maternelle
+  - name: Anglais
+    level: Courant professionnel
+    detail: IELTS 7.5 (C1)
+  - name: Allemand
+    level: Compétence professionnelle limitée
+    detail: DSD1
+
+# Certifications
+certifications:
+  - name: IELTS Academic, score 7.5 (niveau C1)
+  - name: ICDL Tableurs, Excel 2019, niveau avancé
+  - name: Deutsches Sprachdiplom (DSD1)
+  - name: Certificat d'études musicales (CEM), conservatoire d'Amiens
+
+# Centres d'intérêt
+interests:
+  - label: Ultimate
+    text: Pratique en club, d'où l'application Stats Ultimate.
+  - label: Clarinette
+    text: 12 ans de pratique, CEM obtenu au conservatoire d'Amiens.
+  - label: Endurance
+    text: Cyclisme et course à pied.
+
+# Référencement (Google, partages LinkedIn)
+seo:
+  description: >-
+    Hugo Jasmin, ingénieur IMT Atlantique et analyste programmeur ERP chez
+    Proginov (Nantes). Développement logiciel, Progress OpenEdge, TypeScript,
+    Python, données, IA et MLOps. Parcours, projets et CV.
+  keywords:
+    - Hugo Jasmin
+    - ingénieur logiciel
+    - analyste programmeur
+    - ERP
+    - Progress OpenEdge
+    - IMT Atlantique
+    - Proginov
+    - Nantes
+    - TypeScript
+    - Python
+    - développeur
+    - machine learning
+    - MLOps

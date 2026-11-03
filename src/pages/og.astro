@@ -1,0 +1,85 @@
+---
+// Image de partage (LinkedIn, Open Graph) : capturée en PNG 1200×630
+// par scripts/postbuild.mjs. Page non indexée.
+import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/data';
+const site = await loadSite();
+const { profile } = site;
+const host = new URL(import.meta.env.BASE_URL, Astro.site).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<Base site={site} title="Aperçu" noindex light>
+  <div class="og">
+    <div class="grid" aria-hidden="true"></div>
+    <p class="role">{profile.currentRole}</p>
+    <h1>{profile.firstName}<br />{profile.lastName}<span>.</span></h1>
+    <p class="subtitle">{profile.title}</p>
+    <p class="url">{host}</p>
+    <div class="mark">{profile.firstName[0]}{profile.lastName[0]}</div>
+  </div>
+</Base>
+
+<style>
+  .og {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    padding: 72px 80px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 70% 80% at 25% 40%, #000 30%, transparent 80%);
+  }
+  .role,
+  .url {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    color: var(--ink-2);
+  }
+  h1 {
+    position: relative;
+    margin-top: 24px;
+    font-size: 150px;
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+  h1 span {
+    color: var(--accent);
+  }
+  .subtitle {
+    position: relative;
+    margin-top: 34px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 500;
+  }
+  .url {
+    margin-top: auto;
+    color: var(--accent);
+  }
+  .mark {
+    position: absolute;
+    right: 80px;
+    bottom: 72px;
+    width: 120px;
+    height: 120px;
+    display: grid;
+    place-items: center;
+    border-radius: 28px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 700 52px/1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+</style>

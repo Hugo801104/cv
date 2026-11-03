@@ -1,0 +1,368 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Icon from './Icon.astro';
+import type { Site } from '../lib/data';
+
+interface Props {
+  site: Site;
+}
+const { projects, profile } = Astro.props.site;
+const github = profile.links.find((l) => l.label === 'GitHub');
+
+const rendered = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
+const shortUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<section class="section container" id="projets" aria-labelledby="projects-title">
+  <div class="section-head" data-reveal>
+    <span class="index">04 · Projets</span>
+    <h2 id="projects-title">Projets personnels</h2>
+    <p>
+      Des applications conçues, développées et mises en ligne de bout en bout, en dehors de mon activité
+      professionnelle. Chacune est en accès libre, avec son code source.
+    </p>
+  </div>
+
+  <ol class="projects">
+    {
+      rendered.map(({ p, Content }, i) => {
+        const d = p.data;
+        return (
+          <li class="project" id={`projet-${p.id}`} data-reveal>
+            <div class="visual">
+              <div class="frame">
+                <div class="frame-bar" aria-hidden="true">
+                  <span class="dots">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span class="mono addr">{shortUrl(d.links.demo ?? d.links.code ?? p.id)}</span>
+                </div>
+                {d.image ? (
+                  <Image
+                    src={d.image}
+                    alt={d.imageAlt}
+                    widths={[480, 760, 1100]}
+                    sizes="(max-width: 900px) 100vw, 560px"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    format="webp"
+                    quality={78}
+                  />
+                ) : (
+                  <div class="placeholder" aria-hidden="true">
+                    <span class="mono ph-file">{p.id}/</span>
+                    <span class="ph-title">{d.title}</span>
+                    <span class="mono ph-stack">{d.stack.slice(0, 4).join(' · ')}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <article class="info">
+              <p class="mono num">
+                {String(i + 1).padStart(2, '0')} <span>/ {d.year}</span>
+              </p>
+              <h3>{d.title}</h3>
+              <p class="summary">{d.summary}</p>
+
+              <dl class="pg">
+                <div>
+                  <dt class="eyebrow">Problématique</dt>
+                  <dd>{d.problem}</dd>
+                </div>
+                <div>
+                  <dt class="eyebrow">Objectif</dt>
+                  <dd>{d.goal}</dd>
+                </div>
+              </dl>
+
+              <details class="more">
+                <summary>
+                  <span>Fonctionnalités et choix techniques</span>
+                  <span class="plus" aria-hidden="true" />
+                </summary>
+                <div class="more-body">
+                  <ul class="features">
+                    {d.features.map((f) => (
+                      <li>{f}</li>
+                    ))}
+                  </ul>
+                  <div class="prose">
+                    <Content />
+                  </div>
+                </div>
+              </details>
+
+              <ul class="tags" aria-label="Technologies">
+                {d.stack.map((s) => (
+                  <li class="tag">{s}</li>
+                ))}
+              </ul>
+
+              <div class="links">
+                {d.links.demo && (
+                  <a class="btn btn-primary btn-sm" href={d.links.demo} target="_blank" rel="noopener">
+                    Voir la démo
+                    <Icon name="external" size={16} />
+                    <span class="visually-hidden">(nouvel onglet)</span>
+                  </a>
+                )}
+                {d.links.code && (
+                  <a class="btn btn-sm" href={d.links.code} target="_blank" rel="noopener">
+                    <Icon name="github" size={16} />
+                    Code source
+                    <span class="visually-hidden">(nouvel onglet)</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  {
+    github && (
+      <p class="more-gh" data-reveal>
+        <a href={github.url} target="_blank" rel="noopener">
+          Tous mes dépôts sur GitHub <Icon name="arrow" size={16} />
+        </a>
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .projects {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(56px, 8vw, 104px);
+  }
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+  .project:nth-child(even) .visual {
+    order: 2;
+  }
+  .visual {
+    position: sticky;
+    top: 96px;
+  }
+  .frame {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-raised);
+    box-shadow: var(--shadow);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .project:hover .frame {
+    transform: translateY(-4px);
+  }
+  .frame-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-sunken);
+  }
+  .dots {
+    display: flex;
+    gap: 5px;
+    flex: none;
+  }
+  .dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .addr {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+  .placeholder {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 28px;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(circle at 85% 20%, var(--accent-soft), transparent 55%);
+    background-size: 24px 24px, 24px 24px, auto;
+  }
+  .ph-file {
+    color: var(--accent);
+  }
+  .ph-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .ph-stack {
+    color: var(--ink-3);
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .num {
+    color: var(--accent);
+  }
+  .num span {
+    color: var(--ink-3);
+  }
+  h3 {
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    letter-spacing: -0.03em;
+  }
+  .summary {
+    font-size: 1.12rem;
+    color: var(--ink);
+  }
+  .pg {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pg dd {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+  }
+  .more {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .more summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more summary:hover {
+    color: var(--accent);
+  }
+  .plus {
+    position: relative;
+    width: 14px;
+    height: 14px;
+  }
+  .plus::before,
+  .plus::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.25s;
+  }
+  .plus::after {
+    transform: rotate(90deg);
+  }
+  .more[open] .plus::after {
+    transform: rotate(0);
+  }
+  .more-body {
+    padding-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .features li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--ink-2);
+  }
+  .features li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 10px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  .prose {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prose :global(strong) {
+    color: var(--ink);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 0.9rem;
+  }
+  .more-gh {
+    margin-top: 64px;
+    text-align: center;
+  }
+  .more-gh a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .project:nth-child(even) .visual {
+      order: 0;
+    }
+    .visual {
+      position: static;
+    }
+  }
+</style>

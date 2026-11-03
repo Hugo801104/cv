@@ -1,0 +1,99 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import type { Site } from '../lib/data';
+
+interface Props {
+  site: Site;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  bodyClass?: string;
+  /** Force le thème clair (CV imprimable, image de partage) */
+  light?: boolean;
+}
+
+const { site, title, description, noindex = false, bodyClass, light = false } = Astro.props;
+const { profile, experiences, education } = site;
+const fullName = `${profile.firstName} ${profile.lastName}`;
+const pageTitle = title ?? `${fullName} · ${profile.title}`;
+const pageDescription = description ?? profile.seo.description;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`${base}og.png`, Astro.site);
+const current = experiences.find((e) => e.kind === 'work' && e.roles.some((r) => r.end === null));
+
+// Données structurées (Google) : fiche « Person »
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: fullName,
+  givenName: profile.firstName,
+  familyName: profile.lastName,
+  jobTitle: current ? current.roles[0].title : profile.title,
+  description: profile.seo.description,
+  url: new URL(base, Astro.site).href,
+  email: `mailto:${profile.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: profile.location, addressCountry: 'FR' },
+  ...(current && { worksFor: { '@type': 'Organization', name: current.organization, url: current.url } }),
+  alumniOf: education.map((e) => ({ '@type': 'EducationalOrganization', name: e.school, ...(e.url && { url: e.url }) })),
+  knowsLanguage: profile.languages.map((l) => l.name),
+  knowsAbout: profile.seo.keywords.filter((k) => k !== fullName),
+  sameAs: profile.links.map((l) => l.url),
+};
+---
+
+<!doctype html>
+<html lang="fr" data-theme={light ? 'light' : undefined} data-fixed-theme={light ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="author" content={fullName} />
+    <meta name="keywords" content={profile.seo.keywords.join(', ')} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={fullName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${fullName}, ${profile.title}`} />
+    <meta property="profile:first_name" content={profile.firstName} />
+    <meta property="profile:last_name" content={profile.lastName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Thème appliqué avant l'affichage (pas de clignotement) -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var t = localStorage.getItem('theme');
+          if (!('fixedTheme' in d.dataset) && (t === 'light' || t === 'dark')) d.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

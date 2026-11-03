@@ -1,0 +1,44 @@
+# ─────────────────────────────────────────────────────────────
+#  FORMATION — du plus récent au plus ancien
+#  Dates : "AAAA" ou "AAAA-MM"
+# ─────────────────────────────────────────────────────────────
+
+- id: imt-atlantique
+  school: IMT Atlantique
+  url: https://www.imt-atlantique.fr
+  location: Nantes
+  degree: Diplôme d'ingénieur généraliste
+  field: Ingénierie informatique, ingénierie logicielle et management des systèmes d'information
+  start: "2023-09"
+  end: "2026-08"
+  details:
+    - Dernière année en contrat de professionnalisation chez Proginov.
+  highlights:
+    - title: PyRat
+      text: Algorithme en Python fondé sur la théorie des graphes et la théorie des jeux.
+    - title: Accessibilité pour BNP Paribas
+      text: Projet d'accessibilité web (HTML, CSS) et gestion de projet, 2024-2025.
+    - title: Faire pour Apprendre
+      text: Conception en équipe d'un système d'éclairage automatique et d'un banc de puissance (électronique).
+    - title: Innovation durable
+      text: Projet d'innovation en démarche Lean Startup, 2025.
+
+- id: faidherbe
+  school: Lycée Faidherbe
+  location: Lille
+  degree: Classes préparatoires aux grandes écoles
+  field: PCSI puis PSI* (physique, sciences de l'ingénieur)
+  start: "2021-09"
+  end: "2023-07"
+  details:
+    - TIPE (travail de recherche) sur la piézoélectricité.
+
+- id: branly
+  school: Lycée Édouard Branly
+  location: Amiens
+  degree: Baccalauréat général
+  field: Spécialités mathématiques et physique-chimie
+  start: "2018-09"
+  end: "2021-07"
+  details:
+    - Mention très bien avec les félicitations du jury.

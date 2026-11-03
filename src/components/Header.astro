@@ -1,0 +1,295 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  initials: string;
+  cvUrl: string;
+}
+const { initials, cvUrl } = Astro.props;
+const nav = [
+  { id: 'a-propos', label: 'À propos' },
+  { id: 'parcours', label: 'Parcours' },
+  { id: 'formation', label: 'Formation' },
+  { id: 'projets', label: 'Projets' },
+  { id: 'competences', label: 'Compétences' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a href="#top" class="logo" aria-label="Retour en haut de page">
+      <span class="logo-mark" aria-hidden="true">{initials}</span>
+    </a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <ul id="nav-list" class="nav-list" data-nav-list>
+        {
+          nav.map((n) => (
+            <li>
+              <a href={`#${n.id}`} data-nav-link={n.id}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="nav-cv-mobile">
+          <a href={cvUrl} download>Télécharger le CV (PDF)</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="btn btn-sm cv-link" href={cvUrl} download>
+        <Icon name="download" size={16} />
+        <span>CV</span>
+      </a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Changer de thème (clair ou sombre)">
+        <span class="i-sun"><Icon name="sun" /></span>
+        <span class="i-moon"><Icon name="moon" /></span>
+      </button>
+      <button
+        class="icon-btn menu-btn"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="nav-list"
+        aria-label="Ouvrir le menu"
+      >
+        <span class="i-open"><Icon name="menu" /></span>
+        <span class="i-close"><Icon name="close" /></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background 0.25s, border-color 0.25s, backdrop-filter 0.25s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom-color: var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 68px;
+  }
+  .logo {
+    text-decoration: none;
+    flex: none;
+  }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 700 0.95rem/1 var(--font-display);
+    letter-spacing: -0.02em;
+    transition: background 0.2s;
+  }
+  .logo:hover .logo-mark {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .nav {
+    margin-left: auto;
+  }
+  .nav-list {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+  .nav-list a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .nav-list a:hover {
+    color: var(--ink);
+    background: var(--bg-sunken);
+  }
+  .nav-list a[aria-current='true'] {
+    color: var(--ink);
+    background: var(--bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .nav-cv-mobile {
+    display: none;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-sm {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 0.88rem;
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .icon-btn:hover {
+    border-color: var(--ink);
+  }
+  .i-moon,
+  .i-close,
+  .menu-btn {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .i-sun {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .i-moon {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .i-sun {
+      display: none;
+    }
+    :global(:root:not([data-theme='light'])) .i-moon {
+      display: block;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .menu-btn {
+      display: grid;
+    }
+    .cv-link {
+      display: none;
+    }
+    .actions {
+      margin-left: auto;
+    }
+    .nav {
+      position: fixed;
+      inset: 68px 0 auto 0;
+      margin: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 8px var(--gutter) 20px;
+      transform: translateY(-8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    }
+    .site-header.menu-open .nav {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+    .site-header.menu-open {
+      background: var(--bg);
+      border-bottom-color: var(--line);
+    }
+    .nav-list {
+      flex-direction: column;
+    }
+    .nav-list a {
+      padding: 14px 4px;
+      font-size: 1.15rem;
+      font-family: var(--font-display);
+      border-radius: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-list a:hover,
+    .nav-list a[aria-current='true'] {
+      background: none;
+      box-shadow: none;
+      color: var(--accent);
+    }
+    .nav-cv-mobile {
+      display: block;
+    }
+    .nav-cv-mobile a {
+      color: var(--accent);
+      border-bottom: 0;
+    }
+    .site-header.menu-open .i-open {
+      display: none;
+    }
+    .site-header.menu-open .i-close {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const menuBtn = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const themeBtn = header.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const root = document.documentElement;
+
+  // Fond de l'en-tête après défilement
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Thème clair / sombre (choix mémorisé dans ce navigateur)
+  const isDark = () =>
+    root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  themeBtn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+
+  // Menu mobile
+  const setMenu = (open: boolean) => {
+    header.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  };
+  menuBtn.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+  header.querySelectorAll('[data-nav-list] a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('menu-open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  // Lien actif selon la section visible
+  const links = new Map<string, HTMLAnchorElement>();
+  header.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((a) => links.set(a.dataset.navLink!, a));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a, id) => a.setAttribute('aria-current', String(id === entry.target.id)));
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  links.forEach((_, id) => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+</script>
